@@ -15,7 +15,7 @@
 `requirements.txt` сервиса — архив тега с GitHub (git в образе не нужен):
 
 ```
-sk-common @ https://github.com/aleksioprime/sk-common/archive/refs/tags/v0.1.2.tar.gz
+sk-common @ https://github.com/aleksioprime/sk-common/archive/refs/tags/v0.1.3.tar.gz
 ```
 
 Для разработки пакета вместе с сервисом: `pip install -e ../sk-common`.
@@ -167,6 +167,14 @@ app.dependency_overrides[get_skolstream_client] = lambda: skolstream
 
 Сервис представляется SkolStream как `<project_name через дефис>/<version> (+<app_url>)`:
 шлюз перед SkolStream отклоняет типовые заголовки библиотек.
+
+Для HTTPS-запросов к `skolstream.sk.ru` клиент добавляет `Russian Trusted Root CA` к стандартному
+набору доверенных УЦ HTTPX. Проверка цепочки и имени сервера включена. Другие адреса используют
+обычный набор УЦ HTTPX. Настройки браузеров пользователей задаются отдельно.
+
+SHA-256 корневого сертификата в формате DER
+`D26D2D0231B7C39F92CC738512BA54103519E4405D68B5BD703E9788CA8ECF31`.
+[Сертификат на Госуслугах](https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt).
 
 Сеть: внутренний DNS гимназии отдаёт для `skolstream.sk.ru` адрес ingress, до которого из DMZ нет маршрута.
 В проде backend и worker сервиса ходят на публичный адрес:

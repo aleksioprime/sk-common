@@ -7,7 +7,9 @@ redirect_uri не передаётся: шлюз перед SkolStream отве�
 Справочники: /api/v1/integrations/directory/ со служебным токеном (контракт — в README пакета).
 """
 
+import ssl
 from dataclasses import dataclass, field
+from importlib.resources import files
 from typing import Protocol
 from urllib.parse import urlencode
 
@@ -109,9 +111,21 @@ class HttpSkolstreamClient:
         return response.json()
 
     async def _request(self, method: str, path: str, **kwargs) -> httpx.Response:
+        url = httpx.URL(path)
+        if url.is_relative_url:
+            url = httpx.URL(self.base_url)
+        verify: ssl.SSLContext | bool = True
+        if url.scheme == 'https' and url.host == 'skolstream.sk.ru':
+            verify = httpx.create_ssl_context()
+            root = files('sk_common').joinpath('certs', 'russian-trusted-root-ca.pem')
+            verify.load_verify_locations(cadata=root.read_text(encoding='ascii'))
         try:
             async with httpx.AsyncClient(
-                base_url=self.base_url, timeout=self.timeout, headers={'User-Agent': settings.user_agent}
+                base_url=self.base_url,
+                timeout=self.timeout,
+                headers={'User-Agent': settings.user_agent},
+                verify=verify,
+                follow_redirects=False,
             ) as client:
                 response = await client.request(method, path, **kwargs)
         except httpx.HTTPError as exc:
